@@ -19,37 +19,3 @@
 پروژه با <span dir="ltr">HTML</span>، <span dir="ltr">CSS</span> و <span dir="ltr">JavaScript</span> خالص ساخته شده است. وابستگی قابل نصب، مرحلهٔ ساخت، سرور برنامه یا کلید <span dir="ltr">API</span> ندارد. قلم <span dir="ltr">Vazirmatn</span> از <span dir="ltr">Google Fonts</span> بارگیری می‌شود و قلم‌های جایگزین در <span dir="ltr">CSS</span> تعریف شده‌اند.
 
 مرورگر برای جستجوی مکان و دریافت پیش‌بینی مستقیماً با <span dir="ltr">Open-Meteo</span> ارتباط برقرار می‌کند. پاسخ پیش‌بینی، یکای دما و تاریخچهٔ شهرهای اخیر در <span dir="ltr">`localStorage`</span> همان مرورگر نگهداری می‌شوند. [مستندات جستجوی مکان](https://open-meteo.com/en/docs/geocoding-api) · [مستندات پیش‌بینی هوا](https://open-meteo.com/en/docs)
-
-## اجرای محلی
-
-۱. پوشهٔ پروژه را در <span dir="ltr">VS Code</span> باز کنید.  
-۲. با افزونهٔ <span dir="ltr">**Live Server**</span> روی <span dir="ltr">`index.html`</span> راست‌کلیک کنید و <span dir="ltr">**Open with Live Server**</span> را بزنید.  
-۳. در صفحه‌ای که باز می‌شود، نام شهر را وارد کنید و در صورت نمایش چند نتیجه، مکان موردنظر را انتخاب کنید.
-
-جستجوی شهر و دریافت دادهٔ تازه به اتصال اینترنت نیاز دارند. اگر صفحه در دسترس باشد، شهرهای اخیر می‌توانند با دادهٔ موجود در حافظهٔ مرورگر باز شوند.
-
-## ساختار فایل‌های انتشار
-
-</div>
-
-<div dir="ltr" align="left">
-
-```text
-MyCityWeather/
-├── index.html
-├── style.css
-├── script.js
-├── assets/
-│   ├── city-day.png
-│   └── city-night.png
-├── README.md
-└── .gitignore
-```
-
-</div>
-
-<div dir="rtl" align="right">
-
-<span dir="ltr">`index.html`</span> ساختار صفحه، <span dir="ltr">`style.css`</span> ظاهر و چیدمان واکنش‌گرا، و <span dir="ltr">`script.js`</span> ارتباط با <span dir="ltr">API</span> و رفتار برنامه را تعریف می‌کند. تصاویر روز و شب در <span dir="ltr">`assets`</span> قرار دارند و نمادهای رابط در <span dir="ltr">CSS</span> تعریف شده‌اند.
-
-</div>
