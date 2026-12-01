@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>هوای شهر من</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&amp;display=swap">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <!-- Site title and weather data attribution. -->
+    <header class="site-header">
+        <h1><span class="weather-icon brand-icon" aria-hidden="true"></span>هوای شهر من</h1>
+        <small class="attribution"><span aria-hidden="true">ⓘ</span> داده‌ها از <bdi>Open-Meteo</bdi></small>
+    </header>
+
+    <main class="dashboard glass">
+        <!-- City search form with an accessible label for the query field. -->
+        <form id="city-search-form" aria-labelledby="city-search-heading">
+            <h2 id="city-search-heading" class="icon-label"><span class="ui-icon icon-search" aria-hidden="true"></span><span>جستجوی شهر</span></h2>
+            <div class="search-controls">
+                <label class="search-field">
+                    <span class="visually-hidden">نام شهر</span>
+                    <span class="ui-icon icon-search" aria-hidden="true"></span>
+                    <input id="city-search-input" name="city" type="text" placeholder="نام شهر را وارد کنید">
+                </label>
+                <button class="search-button" type="submit">جستجو</button>
+            </div>
+        </form>
+
+        <!-- Separate live regions announce progress and errors. -->
+        <div id="weather-messages">
+            <p id="status-message" role="status"></p>
+            <p id="error-message" role="alert"></p>
+        </div>
+
+        <!-- Matching locations for searches that need a city selection. -->
+        <section id="city-results" class="glass" aria-labelledby="city-results-heading" hidden>
+            <h2 id="city-results-heading">انتخاب شهر</h2>
+            <ul id="city-result-list"></ul>
+        </section>
+
+        <div class="weather-layout">
+            <!-- Current location, conditions, and weather measurements. -->
+            <section id="current-weather" class="current-weather-card"
+                     aria-labelledby="current-weather-heading" hidden>
+                <h2 id="current-weather-heading" class="visually-hidden">هوای فعلی</h2>
+                <div class="weather-hero">
+                    <p id="current-location" class="icon-label">
+                        <span class="ui-icon icon-location" aria-hidden="true"></span>
+                        <span>
+                            <span id="current-city"></span>
+                            <span id="current-country"></span>
+                        </span>
+                    </p>
+                    <dl class="weather-summary">
+                        <div class="weather-condition">
+                            <dt class="visually-hidden">وضعیت هوا</dt>
+                            <dd>
+                                <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
+                                <span id="weather-description"></span>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="visually-hidden">دمای فعلی</dt>
+                            <dd id="current-temperature" dir="ltr">
+                                <span id="current-temperature-value"></span>
+                                <bdi id="current-temperature-unit" class="temperature-unit" dir="ltr"></bdi>
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+                <dl class="weather-metrics">
+                    <div>
+                        <dt class="icon-label"><span class="ui-icon icon-temperature" aria-hidden="true"></span><span>دمای احساسی</span></dt>
+                        <dd id="apparent-temperature" dir="ltr"></dd>
+                    </div>
+                    <div>
+                        <dt class="icon-label"><span class="ui-icon icon-drop" aria-hidden="true"></span><span>رطوبت</span></dt>
+                        <dd id="relative-humidity" dir="ltr"></dd>
+                    </div>
+                    <div>
+                        <dt class="icon-label"><span class="ui-icon icon-wind" aria-hidden="true"></span><span>سرعت باد</span></dt>
+                        <dd id="wind-speed" dir="ltr"></dd>
+                    </div>
+                </dl>
+            </section>
+
+            <!-- Temperature preferences, recent locations, and cache status. -->
+            <div class="weather-support">
+                <section id="temperature-controls" class="glass support-panel" aria-labelledby="temperature-heading" hidden>
+                    <h2 id="temperature-heading" class="icon-label"><span class="ui-icon icon-temperature" aria-hidden="true"></span><span>یکای دما</span></h2>
+                    <div class="unit-options" role="group" aria-labelledby="temperature-heading">
+                        <button class="unit-button" type="button" data-unit="celsius" aria-pressed="true">
+                            <span>سانتی‌گراد</span> <bdi class="temperature-unit" dir="ltr">C°</bdi>
+                        </button>
+                        <button class="unit-button" type="button" data-unit="fahrenheit" aria-pressed="false">
+                            <span>فارنهایت</span> <bdi class="temperature-unit" dir="ltr">F°</bdi>
+                        </button>
+                    </div>
+                </section>
+                <section id="recent-cities" class="glass support-panel" aria-labelledby="recent-cities-heading" hidden>
+                    <h2 id="recent-cities-heading" class="icon-label"><span class="ui-icon icon-clock" aria-hidden="true"></span><span>شهرهای اخیر</span></h2>
+                    <ul id="recent-city-list"></ul>
+                </section>
+                <section id="cache-info" class="glass support-panel" aria-labelledby="cache-heading" hidden>
+                    <h2 id="cache-heading" class="icon-label"><span class="ui-icon icon-cache" aria-hidden="true"></span><span>اطلاعات ذخیره‌شده</span></h2>
+                    <p id="cache-message" role="status" hidden></p>
+                    <p id="stale-data-message" role="status" hidden>
+                        <strong class="stale-data-label">داده قدیمی</strong>
+                        <span>به دلیل عدم دسترسی به سرویس هواشناسی، آخرین اطلاعات ذخیره‌شده نمایش داده می‌شود.</span>
+                    </p>
+                </section>
+            </div>
+        </div>
+
+        <!-- The forecast list is populated after weather data is available. -->
+        <section id="forecast" class="glass" aria-labelledby="forecast-heading" hidden>
+            <h2 id="forecast-heading" class="icon-label"><span class="ui-icon icon-calendar" aria-hidden="true"></span><span>پیش‌بینی هفت‌روزه</span></h2>
+            <ul id="forecast-list"></ul>
+        </section>
+    </main>
+    <!-- Shared markup for one daily forecast card. -->
+    <template id="forecast-card-template">
+        <li class="forecast-card">
+            <span class="forecast-day"></span>
+            <span class="weather-icon" role="img"></span>
+            <bdi class="forecast-temperatures" dir="ltr"></bdi>
+            <span class="forecast-precipitation icon-label">
+                <span class="ui-icon icon-drop" aria-hidden="true"></span>
+                <bdi class="forecast-rain-chance"></bdi>
+            </span>
+        </li>
+    </template>
+</body>
+</html>

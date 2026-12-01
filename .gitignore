@@ -1,0 +1,31 @@
+# Local course material and design references are not runtime assets.
+/ie-midterm-weather.pdf
+/references/
+
+# Editor settings and operating system artifacts.
+/.vscode/
+/.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Local test outputs, browser profiles, and debug logs.
+/tmp/
+/temp/
+/screenshots/
+/test-results/
+/playwright-report/
+/browser-profile/
+*.tmp
+*.log
+*.har
+
+# Local environment settings and private credentials.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+/.aws/

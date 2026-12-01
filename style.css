@@ -1,0 +1,732 @@
+/* The light Aurora palette stays independent of the city artwork. */
+:root {
+    color-scheme: light;
+    --page: radial-gradient(ellipse at 0% 0%, #a8d7f8, transparent 61%),
+        radial-gradient(ellipse at 100% 10%, #c7e9d8, transparent 55%),
+        radial-gradient(ellipse at 95% 100%, #e0dcf6, transparent 58%),
+        linear-gradient(150deg, #eaf4fb, #f5faff 65%, #eaf4fb);
+    --text: #19354c;
+    --muted: #526c80;
+    --accent: #168bc7;
+    --focus: #0077ad;
+    --glass: rgba(245, 250, 255, .34);
+    --glass-fallback: #eef7fc;
+    --field: rgba(252, 254, 255, .36);
+    --border: rgba(255, 255, 255, .7);
+    --shadow: 0 8px 24px rgba(49, 103, 140, .15), inset 0 1px 0 rgba(255, 255, 255, .35);
+    --selected: #d7f3fa;
+    --selected-border: #70c4da;
+    --error: #802c36;
+    --error-background: #fff0ef;
+    --warning: #704412;
+    --warning-background: #fff2d6;
+    --fresh: #255d4b;
+    --stale: #774a1d;
+}
+
+/* Base layout, glass fallback, and accessibility utilities. */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+    display: flow-root;
+    position: relative;
+    isolation: isolate;
+    min-block-size: 100vh;
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+    transition: color .28s ease;
+}
+
+/* Normalize text spacing and keep keyboard focus and disabled controls visible. */
+h1, h2, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+h2 { font-size: 1.05rem; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .65; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+bdi, [dir="ltr"] { font-variant-numeric: tabular-nums; }
+
+/* Keep visually hidden labels available to assistive technology. */
+.visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Provide an opaque glass fallback and enable translucent blur where supported. */
+.glass {
+    min-inline-size: 0;
+    border: 1px solid var(--border);
+    background: var(--glass-fallback);
+    box-shadow: var(--shadow);
+    transition: background-color .28s ease, border-color .28s ease, box-shadow .28s ease;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .glass {
+        background: var(--glass);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+    }
+}
+
+/* Give the header and dashboard the same centered, responsive width. */
+.site-header, .dashboard {
+    inline-size: min(96%, 1280px);
+    margin-inline: auto;
+}
+
+/* Space the site title and attribution across the header. */
+.site-header {
+    min-block-size: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .45rem .8rem;
+    padding: .5rem .3rem;
+}
+
+.site-header h1 {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: clamp(1.35rem, 3vw, 2.25rem);
+    font-weight: 900;
+}
+
+.attribution {
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .3rem .7rem;
+    border: 1px solid var(--border);
+    border-radius: 2rem;
+    background: var(--field);
+    color: var(--muted);
+    font-size: .73rem;
+}
+
+/* Search, result buttons, and feedback states. */
+.dashboard {
+    display: grid;
+    gap: clamp(.85rem, 2vw, 1.45rem);
+    margin-block-end: 1.5rem;
+    padding: clamp(.8rem, 2vw, 1.55rem);
+    border-radius: clamp(1rem, 2.5vw, 2rem);
+}
+
+#city-search-form { display: grid; gap: .75rem; }
+/* RTL captions start with a fixed icon, followed by the associated text. */
+.icon-label {
+    display: flex;
+    direction: rtl;
+    align-items: center;
+    gap: .5rem;
+}
+
+/* Reserve most of the search row for the input and keep the icon inside the field. */
+.search-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(92px, 1fr);
+    gap: .85rem;
+    inline-size: 75%;
+}
+
+.search-field {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-inline-size: 0;
+    color: var(--muted);
+}
+
+.search-field .ui-icon { position: absolute; inset-inline-start: .9rem; pointer-events: none; }
+.search-field input {
+    inline-size: 100%;
+    min-block-size: 50px;
+    padding: .55rem 2.5rem .55rem .85rem;
+    border: 1px solid var(--border);
+    border-radius: .95rem;
+    color: var(--text);
+    background: var(--field);
+    box-shadow: var(--shadow);
+    transition: background-color .28s ease, border-color .28s ease, color .28s ease;
+}
+
+.search-field input::placeholder { color: var(--muted); opacity: 1; }
+.search-field input:focus { border-color: var(--focus); }
+
+.search-button {
+    min-block-size: 50px;
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: .95rem;
+    background: linear-gradient(180deg, #ffffff20, #071b4e29), var(--accent);
+    box-shadow: 0 5px 12px rgba(15, 117, 177, .23);
+    color: white;
+    font-weight: 700;
+}
+
+/* Share hover, pressed, and transition feedback across the interactive buttons. */
+.search-button, .choice-button, .unit-button {
+    transition: filter .2s ease, transform .2s ease, background-color .28s ease,
+        border-color .28s ease, color .28s ease;
+}
+
+.search-button:hover:not(:disabled), .choice-button:hover:not(:disabled), .unit-button:hover:not(:disabled) {
+    filter: brightness(1.07);
+}
+
+.search-button:active:not(:disabled), .choice-button:active:not(:disabled), .unit-button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+/* Show a spinner only while the form is marked busy. */
+#city-search-form[aria-busy="true"] .search-button { cursor: progress; }
+#city-search-form[aria-busy="true"] .search-button::before {
+    content: "";
+    display: inline-block;
+    inline-size: .85em;
+    block-size: .85em;
+    margin-inline-end: .4em;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    vertical-align: middle;
+    animation: loading-spin .8s linear infinite;
+}
+
+@keyframes loading-spin { to { transform: rotate(1turn); } }
+
+/* Avoid empty layout space until a message or weather panel is available. */
+#weather-messages:not(:has(p:not(:empty))) { position: absolute; }
+.weather-layout:not(:has(#current-weather:not([hidden]), .support-panel:not([hidden]))) {
+    display: none;
+}
+
+/* Style in-page status and error messages as readable theme-aware surfaces. */
+#weather-messages p:not(:empty) {
+    padding: .55rem .8rem;
+    border-radius: .7rem;
+    background: var(--field);
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+#weather-messages #error-message:not(:empty) {
+    background: var(--error-background);
+    color: var(--error);
+}
+
+/* Distinguish input warnings and active loading from request errors. */
+#city-search-form:has([aria-invalid="true"]) + #weather-messages #error-message:not(:empty) {
+    background: var(--warning-background);
+    color: var(--warning);
+}
+
+#city-search-form[aria-busy="true"] + #weather-messages #status-message:not(:empty) {
+    background: var(--selected);
+}
+
+/* Give the city-selection panel the same inset and rounded edges as the dashboard. */
+#city-results { padding: .85rem; border-radius: 1rem; }
+
+/* Let recent-city buttons wrap within the existing responsive glass panel. */
+#recent-city-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-block-start: .55rem;
+}
+
+#recent-city-list li { min-inline-size: 0; max-inline-size: 100%; }
+#recent-city-list button { max-inline-size: 100%; }
+
+/* Style shared selection buttons and highlight the current choice. */
+.choice-button {
+    min-block-size: 36px;
+    padding: .25rem .75rem;
+    border: 1px solid var(--border);
+    border-radius: 2rem;
+    color: var(--text);
+    background: var(--field);
+    box-shadow: var(--shadow);
+    overflow-wrap: anywhere;
+}
+
+.choice-button[aria-pressed="true"], .choice-button[aria-current="true"] {
+    background: var(--selected);
+    border-color: var(--selected-border);
+}
+
+/* Full-width location choices use the existing glass and button states. */
+#city-result-list {
+    display: grid;
+    gap: .45rem;
+    margin-block-start: .55rem;
+}
+
+.city-result-button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .65rem;
+    inline-size: 100%;
+    min-block-size: 48px;
+    padding: .5rem .85rem;
+    border-radius: .75rem;
+    text-align: start;
+}
+
+.city-result-button::after {
+    content: "";
+    inline-size: .45rem;
+    block-size: .45rem;
+    border-block-end: 1.5px solid var(--muted);
+    border-inline-end: 1.5px solid var(--muted);
+    rotate: 45deg;
+}
+
+.city-result-label { display: grid; justify-items: start; gap: .15rem; }
+.city-result-name { font-weight: 700; }
+.city-result-region { color: var(--muted); font-size: .83em; }
+.city-result-region:empty { display: none; }
+
+/* Show optional location details only on otherwise identical city choices. */
+.city-result-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .15rem .4rem;
+}
+
+.city-result-type {
+    padding: .05rem .4rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--field);
+    color: var(--muted);
+    font-size: .75em;
+}
+
+.city-result-with-elevation {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.city-result-elevation {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    color: var(--muted);
+    font-size: .76em;
+    white-space: nowrap;
+}
+
+.city-result-mountain {
+    flex: none;
+    inline-size: .9rem;
+    block-size: .75rem;
+    background: currentColor;
+    clip-path: polygon(0 90%, 39% 20%, 55% 48%, 70% 29%, 100% 90%, 83% 90%,
+        69% 52%, 54% 70%, 39% 44%, 15% 90%);
+}
+
+/* Current weather card. Add or remove is-night according to the API's is_day value. */
+.weather-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    gap: .85rem;
+    padding: clamp(.4rem, 1vw, .75rem);
+    border: 1px solid var(--border);
+    border-radius: 1.35rem;
+    background: var(--field);
+    transition: background-color .28s ease, border-color .28s ease;
+}
+
+.current-weather-card {
+    /* Localized scrims protect the RTL text while leaving the skyline visible. */
+    --day-scene: linear-gradient(to left, #f3fbfff2, #edf8ffab 29%, transparent 67%),
+        linear-gradient(to bottom, #f2fbff2e, transparent 54%, #d2eafb29),
+        url("assets/city-day.png") center 62% / cover no-repeat;
+    --night-scene: linear-gradient(to left, #101f3bf0, #15294aa8 31%, transparent 68%),
+        radial-gradient(ellipse at 23% 17%, #779dd530, transparent 53%),
+        linear-gradient(to top, #101f3b4d, transparent 40%),
+        url("assets/city-night.png") center 37% / cover no-repeat;
+    --card-text: #19354c;
+    --card-border: #ffffff98;
+    --metrics-background: #edf7fbea;
+    --metric-divider: #68829966;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--card-text);
+    border: 1px solid var(--card-border);
+    border-radius: 1.15rem;
+    background: var(--metrics-background);
+    box-shadow: var(--shadow);
+    transition: background-color .28s ease, border-color .28s ease, color .28s ease, box-shadow .28s ease;
+}
+
+.current-weather-card.is-night {
+    --card-text: #f1f5ff;
+    --card-border: #a8c6f04d;
+    --metrics-background: #1c3354;
+    --metric-divider: #a8c6f059;
+}
+
+/* Layer the city artwork so the weather card can fade between its own day and night states. */
+.weather-hero {
+    position: relative;
+    isolation: isolate;
+    min-block-size: clamp(205px, 22vw, 295px);
+    display: grid;
+    align-content: start;
+    gap: .9rem;
+    padding: clamp(.8rem, 2vw, 1.35rem);
+    background: var(--day-scene);
+}
+
+.weather-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--night-scene);
+    opacity: 0;
+    transition: opacity .32s ease;
+}
+
+.current-weather-card.is-night .weather-hero::before { opacity: 1; }
+
+/* Emphasize the selected location and show a separator only when a country is present. */
+#current-location {
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    font-weight: 800;
+}
+
+#current-city:not(:empty):has(+ #current-country:not(:empty))::after { content: "،"; }
+/* Pair the condition illustration with the large temperature and its secondary unit label. */
+.weather-summary { display: flex; align-items: flex-start; gap: .9rem; }
+.weather-condition dd { display: grid; justify-items: center; gap: .1rem; font-weight: 800; }
+#current-temperature {
+    display: flex;
+    align-items: baseline;
+    gap: .12em;
+    font-size: clamp(3rem, 8vw, 6.15rem);
+    font-weight: 900;
+    line-height: 1;
+}
+
+.temperature-unit { white-space: nowrap; }
+#current-temperature-unit { font-size: .46em; }
+#weather-description { font-size: clamp(.9rem, 2vw, 1.35rem); }
+
+/* Lay out the supporting readings and isolate mixed-direction values and units. */
+.weather-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: .9rem .35rem;
+    border-block-start: 1px solid var(--card-border);
+    font-size: clamp(.69rem, 1.15vw, .95rem);
+}
+
+.weather-metrics > div {
+    display: flex;
+    direction: rtl;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding-inline: .3rem;
+    text-align: center;
+}
+
+.weather-metrics > div + div { border-inline-start: 1px solid var(--metric-divider); }
+.weather-metrics dt { justify-content: center; }
+.weather-metrics dd {
+    font-weight: 700;
+    unicode-bidi: isolate;
+    white-space: nowrap;
+}
+
+/* Supporting panels and the unit toggle's selected state. */
+.weather-support { display: grid; align-content: stretch; gap: .6rem; min-inline-size: 0; }
+.weather-support:not(:has(.support-panel:not([hidden]))) { display: none; }
+.weather-layout:has(#current-weather[hidden]) > .weather-support,
+.weather-layout:not(:has(.support-panel:not([hidden]))) > .current-weather-card { grid-column: 1 / -1; }
+
+.support-panel {
+    display: grid;
+    align-content: center;
+    gap: .3rem;
+    padding: .65rem .8rem;
+    border-radius: .95rem;
+    font-size: .83rem;
+    overflow-wrap: anywhere;
+}
+
+.support-panel h2 { font-size: .9rem; }
+.support-panel p { color: var(--muted); }
+/* Use the fresh-data color for the standard cache source message. */
+#cache-message { color: var(--fresh); }
+/* Keep the stale warning visible beside the forecast. */
+#stale-data-message {
+    display: grid;
+    justify-items: start;
+    gap: .3rem;
+    color: var(--stale);
+}
+
+.stale-data-label {
+    padding: .05rem .45rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--field);
+}
+
+/* Keep the two unit buttons side by side and highlight the selected unit. */
+.unit-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .35rem;
+}
+
+.unit-button {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+    gap: 0 .22em;
+    min-block-size: 40px;
+    padding: .25rem;
+    border: 1px solid var(--border);
+    border-radius: 2rem;
+    background: var(--field);
+    color: var(--text);
+    font-size: .74rem;
+}
+
+.unit-button[aria-pressed="true"] {
+    background: var(--selected);
+    border-color: var(--selected-border);
+}
+
+/* Seven equal RTL forecast tracks, with a lightly accented first card. */
+#forecast { padding: clamp(.6rem, 1.65vw, 1.15rem); border-radius: 1.35rem; }
+#forecast-list {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(.3rem, .95vw, .85rem);
+    margin-block-start: .95rem;
+}
+
+.forecast-card {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: .35rem;
+    min-inline-size: 0;
+    min-block-size: clamp(120px, 13vw, 165px);
+    padding: .65rem .15rem;
+    border: 1px solid var(--border);
+    border-radius: .9rem;
+    background: var(--field);
+    box-shadow: var(--shadow);
+    text-align: center;
+    overflow-wrap: anywhere;
+    font-size: clamp(.65rem, 1.15vw, .95rem);
+    transition: background-color .28s ease, border-color .28s ease, box-shadow .28s ease;
+}
+
+.forecast-card:first-child { border-color: var(--selected-border); background-color: var(--selected); }
+.forecast-day, .forecast-temperatures { font-weight: 800; }
+.forecast-precipitation {
+    color: var(--muted);
+    font-size: .9em;
+}
+.forecast-precipitation .ui-icon { color: var(--accent); }
+
+/* Monochrome interface icons share a fixed 18px box and a 1.5px stroke. */
+.ui-icon {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    inline-size: 18px;
+    block-size: 18px;
+    font-size: 18px;
+    color: inherit;
+}
+.ui-icon::before, .ui-icon::after { position: absolute; }
+.icon-search::before { content: ""; inset: 0 .22em .22em 0; border: 1.5px solid; border-radius: 50%; }
+.icon-search::after { content: ""; inset: .72em 0 auto auto; width: .38em; height: 1.5px; background: currentColor; transform: rotate(45deg); }
+.icon-location::before, .icon-drop::before { content: ""; inset: .07em .2em .2em .07em; border: 1.5px solid; border-radius: 65% 65% 0 65%; transform: rotate(45deg); }
+.icon-location::after { content: ""; inset: .28em auto auto .28em; width: .25em; height: .25em; background: currentColor; border-radius: 50%; }
+.icon-drop::before { transform: rotate(225deg); inset: .24em .2em .05em .13em; }
+.icon-calendar::before, .icon-cache::before { content: ""; inset: .12em 0 .04em; border: 1.5px solid; border-radius: .2em; }
+.icon-calendar::after, .icon-cache::after { content: ""; inset: .38em 0 auto; border-block-start: 1.5px solid; }
+.icon-cache::before { border-radius: 40% / 25%; }
+.icon-cache::after { height: .28em; border-block-end: 1.5px solid; }
+.icon-temperature::before { content: ""; inset: 0 .39em .25em; border: 1.5px solid; border-radius: 1em; }
+.icon-temperature::after { content: ""; inset: auto .31em 0; height: .38em; border-radius: 50%; background: currentColor; }
+.icon-wind::before { content: ""; inset: .17em 0 .3em; border-block: 1.5px solid; border-radius: 0 40% 40% 0; }
+.icon-wind::after { content: ""; inset: .81em .2em auto 0; border-block-start: 1.5px solid; }
+.icon-clock::before { content: ""; inset: 0; border: 1.5px solid; border-radius: 50%; }
+.icon-clock::after { content: ""; inset: .23em .23em .44em .46em; border-inline-start: 1.5px solid; border-block-end: 1.5px solid; }
+
+/* Reusable CSS weather illustrations. Set data-weather when real data arrives. */
+.weather-icon {
+    --icon-size: 3rem;
+    position: relative;
+    isolation: isolate;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--icon-size);
+    block-size: var(--icon-size);
+}
+
+#weather-icon { --icon-size: clamp(3.75rem, 8vw, 6.4rem); }
+.brand-icon { --icon-size: clamp(2.4rem, 5vw, 3.8rem); }
+
+.weather-icon::before, .weather-icon::after { position: absolute; }
+
+/* Use a neutral marker for any weather code outside the assignment table. */
+.weather-icon[data-weather="unknown"]::before {
+    content: "؟";
+    display: grid;
+    place-items: center;
+    inline-size: 70%;
+    block-size: 70%;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    font-size: calc(var(--icon-size) * .43);
+}
+
+/* Share the sun artwork across clear skies, partly cloudy conditions, and the brand mark. */
+.weather-icon[data-weather="sun"]::before, .brand-icon::before,
+.weather-icon[data-weather="partly-cloudy"]::before {
+    content: "";
+    inset: 4%;
+    background: radial-gradient(circle at 46% 43%, #fff5a2, #ffc52d 36%, transparent 38%),
+        repeating-conic-gradient(from 6deg, #f8b92d 0 10deg, transparent 10deg 45deg);
+    -webkit-mask: radial-gradient(circle, #000 0 38%, transparent 39% 48%, #000 50% 63%, transparent 66%);
+    mask: radial-gradient(circle, #000 0 38%, transparent 39% 48%, #000 50% 63%, transparent 66%);
+    filter: drop-shadow(0 1px 2px #edac2860);
+}
+
+.brand-icon::before, .weather-icon[data-weather="partly-cloudy"]::before { inset: 0 0 30% 29%; }
+/* Draw a crescent for clear nights and add a star to the weather illustration. */
+.weather-icon[data-weather="moon"]::before {
+    content: "";
+    inset: 16%;
+    border-radius: 50%;
+    background: transparent;
+    -webkit-mask: none;
+    mask: none;
+    box-shadow: inset .19em -.13em #ffdd72, inset .23em -.18em #fff0af;
+    font-size: var(--icon-size);
+    filter: drop-shadow(0 0 4px #f8d26470);
+}
+
+.weather-icon[data-weather="moon"]::after {
+    content: "✦";
+    inset: 6% 1% auto auto;
+    color: #ffe599;
+    font-size: calc(var(--icon-size) * .28);
+}
+
+/* Reuse a shaded cloud mask and leave room for secondary weather marks where needed. */
+.brand-icon::after,
+.weather-icon:is([data-weather="partly-cloudy"], [data-weather="cloud"], [data-weather="rain"],
+    [data-weather="snow"], [data-weather="fog"], [data-weather="thunder"])::after {
+    content: "";
+    inset: 14% 3% 9%;
+    background: radial-gradient(ellipse at 40% 15%, #ffffff, #e4f2ff 42%, transparent 63%),
+        linear-gradient(#d5ecff 38%, #9ac1e2 65%, #5884b3);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cpath d='M14 43a11 11 0 1 1 2-22 16 16 0 0 1 30-3 10 10 0 0 1 11 9 8 8 0 0 1-3 16Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.brand-icon::after, .weather-icon[data-weather="partly-cloudy"]::after { inset-inline-end: 23%; }
+.weather-icon:is([data-weather="rain"], [data-weather="snow"], [data-weather="fog"], [data-weather="thunder"])::after {
+    inset-block-end: 27%;
+}
+
+/* Draw rain, snow, fog, and lightning beneath the shared cloud layer. */
+.weather-icon:is([data-weather="rain"], [data-weather="snow"], [data-weather="fog"], [data-weather="thunder"])::before {
+    content: "";
+    inset: 61% 14% 0;
+}
+.weather-icon[data-weather="rain"]::before {
+    background: radial-gradient(ellipse at center, #74deff, #168bc7 55%, transparent 64%) 0 0 / 33% 90% repeat-x;
+    transform: skewX(-17deg);
+}
+.weather-icon[data-weather="snow"]::before {
+    background: linear-gradient(#bce9ff, #518ebc);
+    clip-path: polygon(20% 5%, 24% 31%, 39% 39%, 24% 47%, 20% 73%, 16% 47%, 1% 39%, 16% 31%,
+        20% 5%, 71% 21%, 76% 45%, 92% 54%, 76% 62%, 71% 88%, 65% 62%, 51% 54%, 65% 45%, 71% 21%);
+}
+.weather-icon[data-weather="fog"]::before {
+    background: linear-gradient(90deg, transparent, #86a9c8 22% 78%, transparent) center 33% / 100% 13% no-repeat,
+        linear-gradient(90deg, transparent, #abc7df 25% 80%, transparent) center 68% / 75% 13% no-repeat;
+}
+.weather-icon[data-weather="thunder"]::before {
+    inset-inline: 33%;
+    background: linear-gradient(135deg, #fff4ad, #edaa19);
+    clip-path: polygon(47% 0, 89% 0, 62% 41%, 93% 41%, 2% 100%, 33% 53%, 10% 53%);
+}
+
+/* Compact desktop layouts and the PDF's strict mobile breakpoint. */
+@media (max-width: 900px) {
+    .search-controls { inline-size: 100%; }
+    .weather-layout { grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr); }
+}
+
+/* Stack forecast cards on small screens and keep buttons large enough to tap. */
+@media (width < 600px) {
+    .weather-layout, #forecast-list { grid-template-columns: minmax(0, 1fr); }
+    .site-header { min-block-size: 65px; }
+    .attribution { padding-inline: .45rem; }
+    .search-controls { gap: .45rem; }
+    .choice-button, .unit-button { min-block-size: 44px; }
+    .forecast-card {
+        grid-template-columns: minmax(0, 1.2fr) 2.4rem minmax(0, 1fr) minmax(0, .8fr);
+        align-items: center;
+        align-content: center;
+        min-block-size: 58px;
+        padding-inline: .35rem;
+        font-size: .8rem;
+    }
+    .forecast-card .weather-icon { --icon-size: 2.1rem; }
+}
+
+/* Keep metric values beside their labels when three columns no longer fit. */
+@media (width < 500px) {
+    .weather-metrics {
+        grid-template-columns: minmax(0, 1fr);
+        padding: .3rem .85rem;
+    }
+
+    .weather-metrics > div {
+        justify-content: space-between;
+        padding: .35rem 0;
+    }
+
+    .weather-metrics > div + div {
+        border-inline-start: 0;
+        border-block-start: 1px solid var(--metric-divider);
+    }
+}
+
+/* Respect the system motion preference for decorative transitions and animations. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+}
